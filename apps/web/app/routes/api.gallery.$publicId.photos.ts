@@ -1,5 +1,6 @@
-import type { LoaderFunctionArgs } from "react-router";
+import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { requireGalleryAccess, GALLERY_PRIVATE_HEADERS } from "~/lib/gallery-auth.server";
+import { readFavoritePhotos } from "~/lib/gallery-favorites.server";
 import { getGalleryDb } from "~/lib/gallery-db.server";
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
@@ -38,4 +39,12 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   return Response.json({ photos, total, hasMore: skip + photos.length < total }, {
     headers: GALLERY_PRIVATE_HEADERS
   });
+}
+
+export async function action({ request, params }: ActionFunctionArgs) {
+  const { photos } = await readFavoritePhotos(request, params.publicId);
+  return Response.json({
+    photos: photos.map(({ id, type, width, height, mime_type, poster_revision }) =>
+      ({ id, type, width, height, mime_type, poster_revision })),
+  }, { headers: GALLERY_PRIVATE_HEADERS });
 }

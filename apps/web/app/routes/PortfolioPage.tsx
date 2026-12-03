@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useRouteLoaderData } from "react-router";
 import type { SiteContent } from "~/lib/site-content.server";
 import { Header } from "~/components/layout/Header";
@@ -8,6 +8,7 @@ import { getStrings } from "~/lib/i18n";
 import { getCanonicalVideoUrl } from "~/lib/video";
 import type { PublicPortfolio, PublicPortfolioPhoto } from "~/lib/portfolio-content.server";
 import styles from "./portfolio.module.css";
+import { usePhotoSwipe } from "~/components/usePhotoSwipe";
 
 interface PortfolioPageProps {
   lang: Lang;
@@ -62,6 +63,32 @@ export function PortfolioPage({ lang, portfolio }: PortfolioPageProps) {
 
   const hasVideo = portfolio.video !== null;
   const [videoPlaying, setVideoPlaying] = useState(false);
+  const [activePhotoId, setActivePhotoId] = useState<string | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const photoTrigger = useRef<HTMLButtonElement>(null);
+  const activeIndex = visiblePhotos.findIndex(photo => photo.id === activePhotoId);
+  const activePhoto = activeIndex < 0 ? undefined : visiblePhotos[activeIndex];
+  const photoIsOpen = activePhoto !== undefined;
+  const isFr = lang === "fr";
+  const viewerLabel = isFr ? "Visionneuse du portfolio" : "Portfolio photo viewer";
+  const movePhoto = (direction: -1 | 1) => {
+    const next = visiblePhotos[activeIndex + direction];
+    if (activeIndex >= 0 && next) setActivePhotoId(next.id);
+  };
+  const swipeHandlers = usePhotoSwipe(movePhoto, photoIsOpen);
+  useEffect(() => {
+    const modal = dialog.current;
+    if (!photoIsOpen || !modal) return;
+    modal.showModal();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      if (modal.open) modal.close();
+      document.body.style.overflow = previousOverflow;
+      photoTrigger.current?.focus();
+    };
+  }, [photoIsOpen]);
+
 
   return (
     <>
@@ -90,7 +117,7 @@ export function PortfolioPage({ lang, portfolio }: PortfolioPageProps) {
               <button
                 type="button"
                 key={filter.key}
-                onClick={() => setActiveFilter(filter.key)}
+                onClick={() => { setActivePhotoId(null); setActiveFilter(filter.key); }}
                 className={styles.filterBtn + " " + (activeFilter === filter.key ? styles.active : "")}
                 aria-pressed={activeFilter === filter.key}
               >
@@ -115,6 +142,15 @@ export function PortfolioPage({ lang, portfolio }: PortfolioPageProps) {
                       key={photo.id}
                       className={styles.photoWrap + " " + (landscape ? styles.span2 : styles.span1)}
                     >
+                      <button
+                        className={styles.photoOpen}
+                        type="button"
+                        aria-label={`${isFr ? "Agrandir la photo" : "Enlarge photo"} : ${photo.alt[lang] || (index + 1)}`}
+                        onClick={event => {
+                          photoTrigger.current = event.currentTarget;
+                          setActivePhotoId(photo.id);
+                        }}
+                      >
                       <img
                         src={getPublicPhotoUrl(photo)}
                         srcSet={getPublicPhotoSrcSet(photo)}
@@ -127,6 +163,7 @@ export function PortfolioPage({ lang, portfolio }: PortfolioPageProps) {
                         fetchPriority={index === 0 ? "high" : "auto"}
                         decoding="async"
                       />
+                      </button>
                     </article>
                   );
                 })}
@@ -215,6 +252,37 @@ export function PortfolioPage({ lang, portfolio }: PortfolioPageProps) {
           </section>
         )}
       </main>
+
+      {activePhoto && (
+        <dialog
+          className={styles.photoDialog}
+          ref={dialog}
+          aria-label={viewerLabel}
+          onCancel={event => { event.preventDefault(); setActivePhotoId(null); }}
+          onClick={event => { if (event.target === event.currentTarget) setActivePhotoId(null); }}
+          onKeyDown={event => {
+            if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+              event.preventDefault();
+              movePhoto(event.key === "ArrowLeft" ? -1 : 1);
+            }
+          }}
+        >
+          <div className={styles.photoDialogContent} {...swipeHandlers}>
+            <button type="button" className={styles.photoClose} onClick={() => setActivePhotoId(null)}
+              aria-label={isFr ? "Fermer" : "Close"}>×</button>
+            {activeIndex > 0 && (
+              <button type="button" className={styles.photoPrev} onClick={() => movePhoto(-1)}
+                aria-label={isFr ? "Précédent" : "Previous"}>‹</button>
+            )}
+            <img key={activePhoto.id} src={getPublicPhotoUrl(activePhoto, "1920p")}
+              srcSet={getPublicPhotoSrcSet(activePhoto)} sizes="90vw" alt={activePhoto.alt[lang] || ""} />
+            {activeIndex < visiblePhotos.length - 1 && (
+              <button type="button" className={styles.photoNext} onClick={() => movePhoto(1)}
+                aria-label={isFr ? "Suivant" : "Next"}>›</button>
+            )}
+          </div>
+        </dialog>
+      )}
 
       <Footer lang={lang} />
     </>

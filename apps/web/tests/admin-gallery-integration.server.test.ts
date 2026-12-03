@@ -462,6 +462,49 @@ describe("Admin Gallery Integration Lifecycle", () => {
 
     // Verify fallback generation for legacy galleries
     const legacyPhotoId = guestPhotosJson.photos[0].id;
+    const postFavorites = (mode: "photos" | "download", cookie: string | null, ids: string, origin?: string) =>
+      fetch(`${BASE_URL}/api/gallery/${public_id}/${mode}`, {
+        method: "POST",
+        headers: {
+          Origin: origin ?? BASE_URL.replace("http:", "https:"),
+          ...(cookie ? { Cookie: cookie } : {}),
+        },
+        body: new URLSearchParams({ ids }),
+      });
+
+    const guestFavoriteMetadata = await postFavorites("photos", guestCookie, `${legacyPhotoId},${cover_image_id}`);
+    expect(guestFavoriteMetadata.status).toBe(200);
+    expect(guestFavoriteMetadata.headers.get("Cache-Control")).toBe("no-store");
+    expect((await guestFavoriteMetadata.json()).photos.map((p: { id: string }) => p.id)).toEqual([legacyPhotoId]);
+    const guestFavoriteZip = await postFavorites("download", guestCookie, legacyPhotoId);
+    expect(guestFavoriteZip.status).toBe(200);
+    expect(guestFavoriteZip.headers.get("Content-Disposition")).toContain("Sempra-Favorites.zip");
+    expect(new AdmZip(Buffer.from(await guestFavoriteZip.arrayBuffer())).getEntries().map(e => e.entryName))
+      .toEqual(["Favorites/test.jpg"]);
+    expect((await postFavorites("download", guestCookie, `${legacyPhotoId},${cover_image_id}`)).status).toBe(404);
+    expect((await postFavorites("download", guestCookie, mariesVideoRow!.id)).status).toBe(404);
+    expect((await postFavorites("download", guestCookie, crypto.randomUUID())).status).toBe(404);
+    expect((await postFavorites("download", null, legacyPhotoId)).status).toBe(401);
+    expect((await postFavorites("download", guestCookie, legacyPhotoId, "https://invalid.example")).status).toBe(403);
+    expect((await postFavorites("download", guestCookie, "not-a-media-id")).status).toBe(400);
+    // Private gallery pages use no-referrer; Safari/Chrome native form
+    // navigations can therefore serialize their destination Origin as null.
+    const signedCookie = decodeURIComponent(guestCookie!.split(";")[0].split("=")[1]);
+    const sessionPayload = JSON.parse(Buffer.from(signedCookie.split(".")[0], "base64").toString("utf8")) as { csrf: string };
+    const downloadWithOpaqueOrigin = (site: string, csrf?: string) =>
+      fetch(`${BASE_URL}/api/gallery/${public_id}/download`, {
+        method: "POST",
+        headers: { Origin: "null", "Sec-Fetch-Site": site, Cookie: guestCookie! },
+        body: new URLSearchParams({ ids: legacyPhotoId, ...(csrf ? { csrf } : {}) }),
+      });
+    const nativeFavoriteZip = await downloadWithOpaqueOrigin("same-origin", sessionPayload.csrf);
+    expect(nativeFavoriteZip.status).toBe(200);
+    expect(new AdmZip(Buffer.from(await nativeFavoriteZip.arrayBuffer())).getEntries().map(e => e.entryName))
+      .toEqual(["Favorites/test.jpg"]);
+    expect((await downloadWithOpaqueOrigin("same-origin")).status).toBe(403);
+    expect((await downloadWithOpaqueOrigin("cross-site", sessionPayload.csrf)).status).toBe(403);
+
+
     const legacyPreviewDir = path.join(mediaPath, galleryId!, ".previews", legacyPhotoId);
     if (fs.existsSync(legacyPreviewDir)) {
       fs.rmSync(legacyPreviewDir, { recursive: true, force: true });
@@ -551,6 +594,11 @@ describe("Admin Gallery Integration Lifecycle", () => {
 
     expect([302, 303]).toContain(coupleLoginRes.status);
     const coupleCookie = coupleLoginRes.headers.get("Set-Cookie");
+    const coupleFavoriteZip = await postFavorites("download", coupleCookie, cover_image_id);
+    expect(coupleFavoriteZip.status).toBe(200);
+    expect(new AdmZip(Buffer.from(await coupleFavoriteZip.arrayBuffer())).getEntries().map(e => e.entryName))
+      .toEqual(["Favorites/couple.png"]);
+
 
     // Verify ZIP download API works for couples
     const coupleZipRes = await fetch(`${BASE_URL}/api/gallery/${public_id}/download?type=all`, {
@@ -569,6 +617,8 @@ describe("Admin Gallery Integration Lifecycle", () => {
         const expireDb = new DatabaseSync(galleryDbPath);
     expireDb.prepare("UPDATE galleries SET expires_at = ? WHERE id = ?").run(Date.now() - 86400000, galleryId as string);
     expireDb.close();
+    expect((await postFavorites("download", coupleCookie, cover_image_id)).status).toBe(401);
+
 
 
     // Try logging in again as guest, should fail

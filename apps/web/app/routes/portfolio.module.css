@@ -455,3 +455,70 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+
+.photoOpen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.photoOpen:focus-visible {
+  outline: 3px solid #e3b759;
+  outline-offset: -4px;
+}
+
+.photoDialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+}
+
+.photoDialog[open] { display: grid; place-items: center; }
+.photoDialog::backdrop { background: rgba(0, 0, 0, 0.92); }
+
+.photoDialogContent {
+  display: grid;
+  place-items: center;
+  touch-action: pan-y pinch-zoom;
+}
+
+.photoDialogContent img {
+  display: block;
+  max-width: 90vw;
+  max-height: 85dvh;
+  object-fit: contain;
+}
+
+.photoDialog button {
+  position: fixed;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.64);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.68);
+  color: #fff;
+  font: 28px / 1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.photoDialog button:focus-visible { outline: 2px solid #e3b759; outline-offset: 3px; }
+.photoClose { top: max(14px, env(safe-area-inset-top)); right: 14px; }
+.photoPrev, .photoNext { top: 50%; transform: translateY(-50%); }
+.photoPrev { left: 8px; }
+.photoNext { right: 8px; }

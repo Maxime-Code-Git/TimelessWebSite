@@ -675,3 +675,75 @@
 }
 
 .lightboxImageHidden { opacity: 0; }
+
+.lightboxContent {
+  touch-action: pan-y pinch-zoom;
+}
+
+.favoriteTools {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin: 0 0 24px;
+}
+
+.favoriteTools p { margin: 0; }
+
+.favoriteFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.favoriteFilters button,
+.favoriteDownload {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.favoriteFilters button[aria-pressed="true"] {
+  border-color: #173c36;
+  background: #173c36;
+  color: #fff;
+}
+
+.favoriteButton,
+.lightboxFavorite {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(7, 36, 33, 0.84);
+  font: 24px / 1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.lightboxFavorite {
+  position: fixed;
+  top: 20px;
+  left: 24px;
+}
+
+.favoriteButton[aria-pressed="true"],
+.lightboxFavorite[aria-pressed="true"] { color: #ffced5; }
+
+.favoriteFilters button:focus-visible,
+.favoriteDownload:focus-visible,
+.favoriteButton:focus-visible,
+.lightboxFavorite:focus-visible {
+  outline: 2px solid #d5a74a;
+  outline-offset: 3px;
+}

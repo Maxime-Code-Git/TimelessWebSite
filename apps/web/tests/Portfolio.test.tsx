@@ -65,6 +65,35 @@ describe("Portfolio Component", () => {
   });
 });
 
+it("ouvre le portfolio et limite le balayage aux photos de la rubrique", () => {
+  const proto = HTMLDialogElement.prototype;
+  const originals = new Map(["showModal", "close"].map(name => [name, Object.getOwnPropertyDescriptor(proto, name)]));
+  Object.defineProperties(proto, {
+    showModal: { configurable: true, value(this: HTMLDialogElement) { this.setAttribute("open", ""); } },
+    close: { configurable: true, value(this: HTMLDialogElement) { this.removeAttribute("open"); } },
+  });
+  try {
+    render(<MemoryRouter><PortfolioPage lang="fr" portfolio={portfolio} /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button", { name: "Cérémonie" }));
+    const trigger = screen.getByRole("button", { name: /Agrandir la photo : Photo photo-1/ });
+    fireEvent.click(trigger);
+    const dialog = screen.getByRole("dialog", { name: "Visionneuse du portfolio" });
+    const first = dialog.querySelector("img")!;
+    expect(first).toHaveAttribute("alt", "Photo photo-1");
+    fireEvent.touchStart(first, { touches: [{ identifier: 1, clientX: 100, clientY: 40 }] });
+    fireEvent.touchEnd(first, { touches: [], changedTouches: [{ identifier: 1, clientX: 20, clientY: 40 }] });
+    expect(dialog.querySelector("img")).toHaveAttribute("alt", "Photo photo-3");
+    expect(screen.queryByRole("button", { name: "Suivant" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Fermer" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  } finally {
+    for (const [name, descriptor] of originals) {
+      if (descriptor) Object.defineProperty(proto, name, descriptor);
+      else Reflect.deleteProperty(proto, name);
+    }
+  }
+});
+
 describe("Portfolio Video Component", () => {
   it("sans vidéo : aucun lien #galerie-video, aucune section vidéo, aucun iframe", () => {
     const { container } = render(

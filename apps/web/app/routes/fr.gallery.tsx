@@ -84,6 +84,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       cover_image_id
     },
     accessLevel,
+    favoriteCsrf: session.get("csrf") as string | undefined,
     media: media as GalleryMedia[]
   }, {
     headers: GALLERY_PRIVATE_HEADERS
@@ -92,6 +93,6 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
 export default function GalleryFr() {
   const data = useLoaderData<typeof loader>();
-  const typed = data as unknown as { gallery: Parameters<typeof GalleryView>[0]["gallery"]; media: Parameters<typeof GalleryView>[0]["media"] };
-  return <GalleryView lang="fr" gallery={typed.gallery} media={typed.media} />;
+  const typed = data as unknown as { gallery: Parameters<typeof GalleryView>[0]["gallery"]; media: Parameters<typeof GalleryView>[0]["media"]; accessLevel: GalleryAccessLevel; favoriteCsrf?: string };
+  return <GalleryView key={`${typed.gallery.public_id}:${typed.accessLevel}`} lang="fr" gallery={typed.gallery} media={typed.media} accessLevel={typed.accessLevel} favoriteCsrf={typed.favoriteCsrf} />;
 }
