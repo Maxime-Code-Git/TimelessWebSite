@@ -42,6 +42,7 @@
     "vitest": "^4.1.12"
   },
   "dependencies": {
+    "@react-router/serve": "8.5.3",
     "nodemailer": "^10.2.1"
   }
 }

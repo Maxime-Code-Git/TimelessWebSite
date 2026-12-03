@@ -30,7 +30,10 @@ test.describe('SEO & Meta Tags for ordinary public routes', () => {
   for (const route of ORDINARY_ROUTES) {
     test(`route ${route.path} should have correct canonical, alternate and robots`, async ({ page }) => {
       const response = await page.goto(route.path);
-      expect(response?.status()).not.toBe(404);
+      expect(response?.status()).toBe(200);
+      if (!route.noindex) {
+        expect(response?.headers()["x-robots-tag"] ?? "").not.toMatch(/noindex|\bnone\b/i);
+      }
 
       const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
       expect(canonical).toBe(`http://localhost:4174${route.path}`);
@@ -67,8 +70,9 @@ test.describe('SEO & Meta Tags for ordinary public routes', () => {
     expect(response.ok()).toBeTruthy();
 
     const xml = await response.text();
-    expect(xml).toContain('<loc>http://localhost:4174/fr/</loc>');
-    expect(xml).toContain('<loc>http://localhost:4174/fr/portfolio</loc>');
+    const locations = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
+    expect(locations).toEqual(ORDINARY_ROUTES.filter((route) => !route.noindex).map((route) => `http://localhost:4174${route.path}`));
+    expect(xml).not.toContain('<lastmod>');
 
     // Check missing things
     expect(xml).not.toContain('espace-clients');

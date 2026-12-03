@@ -20,8 +20,8 @@
   },
   "dependencies": {
     "@node-rs/argon2": "^2.1.0",
-    "@react-router/node": "8.3.0",
-    "@react-router/serve": "8.3.0",
+    "@react-router/node": "8.5.3",
+    "@react-router/serve": "8.5.3",
     "@timeless/shared": "*",
     "busboy": "^1.6.0",
     "file-type": "^22.0.2",
@@ -29,14 +29,14 @@
     "nodemailer": "^10.2.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "react-router": "8.3.0",
+    "react-router": "8.5.3",
     "sharp": "^0.35.5",
     "yazl": "^3.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1",
-    "@react-router/dev": "8.3.0",
+    "@react-router/dev": "8.5.3",
     "@types/adm-zip": "^0.5.8",
     "@types/busboy": "^1.5.4",
     "@types/node": "^22",

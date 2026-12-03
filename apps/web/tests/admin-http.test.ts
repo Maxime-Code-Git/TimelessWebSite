@@ -33,6 +33,9 @@ async function stopServer(proc: ChildProcess | undefined) {
 }
 
 
+// Public HTTPS origin; all test traffic still goes to the local HTTP server.
+const PUBLIC_ORIGIN = "https://sempra.be";
+
 describe("Real HTTP isolation WITH valid admin config", () => {
   let serverProcess: ChildProcess;
   const PORT = 43211;
@@ -54,7 +57,7 @@ describe("Real HTTP isolation WITH valid admin config", () => {
           HOST: "127.0.0.1",
           PORT: String(PORT),
           NODE_ENV: "production",
-          PUBLIC_SITE_URL: BASE_URL.replace("http:", "https:"),
+          PUBLIC_SITE_URL: PUBLIC_ORIGIN,
           CONTACT_RATE_LIMIT_SECRET: "test-secret",
           RATE_LIMIT_DB_PATH: dbPath,
           BOOKING_DB_PATH: path.join(tempDir, "booking.db"),
@@ -137,7 +140,7 @@ describe("Real HTTP isolation WITH valid admin config", () => {
         body: new URLSearchParams({ csrfToken, pricing: "{}", business: "{}" }),
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
-          "Origin": BASE_URL.replace("http:", "https:"),
+          "Origin": PUBLIC_ORIGIN,
           "Cookie": cookies || "",
           "x-forwarded-for": "127.0.0.1"
         },
@@ -173,7 +176,7 @@ describe("Real HTTP isolation WITH valid admin config", () => {
       body: new URLSearchParams({ intent: "login", password: "test", csrfToken }),
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
-        "Origin": BASE_URL.replace("http:", "https:"),
+        "Origin": PUBLIC_ORIGIN,
         "Cookie": anonCookie || "",
         "x-forwarded-for": "127.0.0.1"
       },
@@ -206,7 +209,7 @@ describe("Real HTTP isolation WITH valid admin config", () => {
             body: new URLSearchParams({ csrfToken: newCsrfToken, revision, pricing: "{}", business: "{}" }),
             headers: {
               "Content-Type": "application/x-www-form-urlencoded",
-              "Origin": BASE_URL.replace("http:", "https:"),
+              "Origin": PUBLIC_ORIGIN,
               "Cookie": authCookie,
               "x-forwarded-for": "127.0.0.1"
             },
@@ -247,7 +250,7 @@ describe("Real HTTP isolation WITHOUT admin config", () => {
           HOST: "127.0.0.1",
           PORT: String(PORT),
           NODE_ENV: "production",
-          PUBLIC_SITE_URL: BASE_URL.replace("http:", "https:"),
+          PUBLIC_SITE_URL: PUBLIC_ORIGIN,
           CONTACT_RATE_LIMIT_SECRET: "test-secret",
           RATE_LIMIT_DB_PATH: dbPath,
           BOOKING_DB_PATH: path.join(tempDir, "booking.db"),
@@ -329,7 +332,7 @@ describe("Real HTTP isolation WITHOUT admin config", () => {
       body: new URLSearchParams({ password: "anything" }),
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
-        "Origin": BASE_URL.replace("http:", "https:"),
+        "Origin": PUBLIC_ORIGIN,
         "x-forwarded-for": "127.0.0.1"
       },
       redirect: "manual",

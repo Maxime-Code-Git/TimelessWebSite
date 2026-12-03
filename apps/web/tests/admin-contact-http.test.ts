@@ -31,6 +31,9 @@ async function stopServer(proc: ChildProcess | undefined) {
   });
 }
 
+// Public HTTPS origin; all test traffic still goes to the local HTTP server.
+const PUBLIC_ORIGIN = "https://sempra.be";
+
 describe("Admin Contact Route", () => {
   let serverProcess: ChildProcess;
   const PORT = 43216; // Different port to avoid conflict
@@ -62,7 +65,7 @@ describe("Admin Contact Route", () => {
           PORT: String(PORT),
           NODE_ENV: "production",
           TRUST_PROXY: "true",
-          PUBLIC_SITE_URL: BASE_URL.replace("http:", "https:"),
+          PUBLIC_SITE_URL: PUBLIC_ORIGIN,
           ADMIN_PASSWORD_HASH: "$argon2id$v=19$m=19456,t=2,p=1$xDSx00u+uSs9AcMqypmthw$ubmjWhg1XWL+Yp496qb5LLlTx0FK4lwqy9pvKa5ills",
           ADMIN_SESSION_SECRET: "12345678901234567890123456789012",
           CONTACT_RATE_LIMIT_SECRET: "test-contact-rate-limit-secret-12345",
@@ -139,7 +142,7 @@ describe("Admin Contact Route", () => {
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
         "Cookie": initialCookie,
-        "Origin": BASE_URL.replace("http:", "https:"),
+        "Origin": PUBLIC_ORIGIN,
         "Referer": `${BASE_URL}/admin`,
         "x-forwarded-for": "127.0.0.1"
       },
@@ -185,7 +188,7 @@ describe("Admin Contact Route", () => {
       method: "POST",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
-        "Origin": BASE_URL.replace("http:", "https:"),
+        "Origin": PUBLIC_ORIGIN,
         "x-forwarded-for": "127.0.0.1"
       },
       body: formData,
@@ -219,7 +222,7 @@ describe("Admin Contact Route", () => {
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
         "Cookie": validSessionCookie,
-        "Origin": BASE_URL.replace("http:", "https:"),
+        "Origin": PUBLIC_ORIGIN,
         "Referer": `${BASE_URL}/admin/contact`,
         "x-forwarded-for": "127.0.0.1",
         ...headers

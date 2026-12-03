@@ -35,13 +35,11 @@ export async function loader() {
     { loc: "/en/contact", changefreq: "monthly", priority: "0.9" },
   ];
 
-  const today = new Date().toISOString().split("T")[0];
-
+  // Omit lastmod until accurate per-page content modification dates are available.
   const urlEntries = [...PUBLIC_ROUTES].map(
     ({ loc, changefreq, priority }) => `
   <url>
     <loc>${siteUrl}${loc}</loc>
-    <lastmod>${today}</lastmod>
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
   </url>`

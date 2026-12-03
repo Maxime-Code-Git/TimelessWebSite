@@ -33,6 +33,9 @@ async function stopServer(proc: ChildProcess | undefined) {
 }
 
 
+// Public HTTPS origin; all test traffic still goes to the local HTTP server.
+const PUBLIC_ORIGIN = "https://sempra.be";
+
 describe("Real HTTP isolation for Portfolio Admin", () => {
   let serverProcess: ChildProcess;
   const PORT = 43212;
@@ -67,7 +70,7 @@ describe("Real HTTP isolation for Portfolio Admin", () => {
           HOST: "127.0.0.1",
           PORT: String(PORT),
           NODE_ENV: "production",
-          PUBLIC_SITE_URL: BASE_URL.replace("http:", "https:"),
+          PUBLIC_SITE_URL: PUBLIC_ORIGIN,
           CONTACT_RATE_LIMIT_SECRET: "test-secret",
           RATE_LIMIT_DB_PATH: dbPath,
           BOOKING_DB_PATH: path.join(tempDir, "booking.db"),
@@ -181,7 +184,7 @@ describe("Real HTTP isolation for Portfolio Admin", () => {
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
         "Cookie": anonCookie,
-        "Origin": BASE_URL.replace("http:", "https:"),
+        "Origin": PUBLIC_ORIGIN,
         "x-forwarded-for": "127.0.0.1"
       },
       body: new URLSearchParams({ intent: "login", password: "test", csrfToken }),
@@ -218,7 +221,7 @@ describe("Real HTTP isolation for Portfolio Admin", () => {
 
     const res = await fetch(`${BASE_URL}/admin/portfolio`, {
       method: "POST",
-      headers: { "Cookie": cookie, "Content-Type": "application/x-www-form-urlencoded", "Origin": BASE_URL.replace("http:", "https:") },
+      headers: { "Cookie": cookie, "Content-Type": "application/x-www-form-urlencoded", "Origin": PUBLIC_ORIGIN },
       body: params
     });
 
@@ -245,7 +248,7 @@ describe("Real HTTP isolation for Portfolio Admin", () => {
     });
     const createRes = await fetch(`${BASE_URL}/admin/portfolio`, {
       method: "POST",
-      headers: { "Cookie": cookie, "Content-Type": "application/x-www-form-urlencoded", "Origin": BASE_URL.replace("http:", "https:") },
+      headers: { "Cookie": cookie, "Content-Type": "application/x-www-form-urlencoded", "Origin": PUBLIC_ORIGIN },
       body: createParams
     });
     expect(createRes.status).toBe(200);
@@ -266,7 +269,7 @@ describe("Real HTTP isolation for Portfolio Admin", () => {
 
     const res = await fetch(`${BASE_URL}/admin/portfolio`, {
       method: "POST",
-      headers: { "Cookie": cookie, "Content-Type": "application/x-www-form-urlencoded", "Origin": BASE_URL.replace("http:", "https:") },
+      headers: { "Cookie": cookie, "Content-Type": "application/x-www-form-urlencoded", "Origin": PUBLIC_ORIGIN },
       body: params
     });
 
@@ -295,7 +298,7 @@ describe("Real HTTP isolation for Portfolio Admin", () => {
 
     const res = await fetch(`${BASE_URL}/admin/portfolio`, {
       method: "POST",
-      headers: { "Cookie": cookie, "Content-Type": "application/x-www-form-urlencoded", "Origin": BASE_URL.replace("http:", "https:") },
+      headers: { "Cookie": cookie, "Content-Type": "application/x-www-form-urlencoded", "Origin": PUBLIC_ORIGIN },
       body: params
     });
 
@@ -323,7 +326,7 @@ describe("Real HTTP isolation for Portfolio Admin", () => {
 
     const res = await fetch(`${BASE_URL}/admin/portfolio`, {
       method: "POST",
-      headers: { "Cookie": cookie, "Content-Type": "application/x-www-form-urlencoded", "Origin": BASE_URL.replace("http:", "https:") },
+      headers: { "Cookie": cookie, "Content-Type": "application/x-www-form-urlencoded", "Origin": PUBLIC_ORIGIN },
       body: params
     });
 
