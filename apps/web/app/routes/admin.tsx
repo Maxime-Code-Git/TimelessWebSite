@@ -5,7 +5,6 @@ import {
 } from "react-router";
 import {
   Form,
-  Link,
   useActionData,
   useLoaderData,
   useNavigation,
@@ -17,6 +16,7 @@ import { createAdminHeaders } from "../lib/admin-auth.server";
 import { checkRateLimit, resetRateLimit } from "../lib/rate-limit.server";
 import { commitSession, destroySession } from "../lib/session.server";
 import styles from "./admin.module.css";
+import { AdminDashboard } from "../components/admin/AdminWorkspace";
 import * as crypto from "node:crypto";
 import { getClientIp, validateOrigin } from "../lib/security.server";
 
@@ -258,64 +258,16 @@ export default function AdminPage() {
           </Form>
         </header>
 
-        <main className={styles.mainContent}>
-          <div className={styles.dashboardCard}>
-            <h2 className={styles.dashboardTitle}>Bienvenue dans l'espace administration</h2>
-            <p className={styles.dashboardText}>
-              Le tableau de bord complet sera implémenté lors des prochaines phases.
-            </p>
-            <div className={styles.grid}>
-              <Link to="/admin/galleries" className={styles.card}>
-                <h3>Galeries clients</h3>
-                <p>Gérer les galeries privées des clients</p>
-              </Link>
-              <Link to="/admin/portfolio" className={styles.card}>
-                <h3>Portfolio public</h3>
-                <p>Gérer les projets et photos du portfolio</p>
-              </Link>
-              <Link to="/admin/pricing" className={styles.card}>
-                <h3>Formules et tarifs</h3>
-                <p>Gérer les prix et offres</p>
-              </Link>
-              <Link to="/admin/settings" className={styles.card}>
-                <h3>Textes et informations</h3>
-                <p>Gérer les coordonnées et informations légales</p>
-              </Link>
-              <Link to="/admin/bookings" className={styles.card}>
-                <h3>Rendez-vous visio</h3>
-                <p>Gérer les disponibilités et les demandes de rendez-vous</p>
-              </Link>
-              <Link to="/admin/home" className={styles.card}>
-                <h3>Page d'accueil</h3>
-                <p>Gérer le contenu et les photos de l'accueil</p>
-              </Link>
-              <Link to="/admin/about" className={styles.card}>
-                <h3>Page À propos</h3>
-                <p>Gérer les textes et la photo de la page À propos</p>
-              </Link>
-              <Link to="/admin/contact" className={styles.card}>
-                <h3>Page Contact</h3>
-                <p>Gérer les textes de la page de contact</p>
-              </Link>
-              <Link to="/admin/legal" className={styles.card}>
-                <h3>Pages légales</h3>
-                <p>Mentions légales, CGV, confidentialité et cookies</p>
-              </Link>
-              <Link to="/admin/data-retention" className={styles.card}>
-                <h3>Conservation et suppression des données</h3>
-                <p>Gérer l'export et la suppression des données (RGPD)</p>
-              </Link>
-            </div>
-          </div>
-        </main>
+        <AdminDashboard />
       </div>
     );
   }
 
   return (
     <div className={styles.container}>
-      <main className={styles.mainContent}>
+      <main className={`${styles.mainContent} ${styles.loginMain}`}>
         <div className={styles.loginCard}>
+          <p className={styles.loginBrand}>Sempra · Espace studio</p>
           <h1 className={styles.loginTitle}>Administration</h1>
 
           <Form method="post" className={styles.form}>
@@ -330,6 +282,7 @@ export default function AdminPage() {
                 id="password"
                 name="password"
                 type="password"
+                autoComplete="current-password"
                 required
                 className={styles.input}
               />

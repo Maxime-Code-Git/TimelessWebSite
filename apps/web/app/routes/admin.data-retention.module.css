@@ -256,3 +256,22 @@
   margin-bottom: 0.5rem;
   color: #dc3545;
 }
+
+.container { box-sizing: border-box; width: min(100%, 70rem); color: #17362d; }
+.container > nav { width: 100%; }
+.infoBox { border-color: #24574a; background: #e8f2ed; }
+.infoBox h3 { color: #24574a; }
+.section, .galleriesSection { box-sizing: border-box; border-color: #d7e2db; border-radius: .8rem; }
+.actions { flex-wrap: wrap; }
+.tableContainer { max-width: 100%; scrollbar-width: thin; }
+.modal { box-sizing: border-box; max-height: 90dvh; overflow-y: auto; }
+@media (max-width: 640px) {
+  .container { padding: .7rem; }
+  .header { margin-bottom: .9rem; }
+  .title { font-size: 1.45rem; }
+  .section, .galleriesSection, .modal { padding: .8rem; }
+  .formGroup, .input { min-width: 0; max-width: 100%; }
+  .input { font-size: 16px; }
+  .button, .cancelButton, .dangerButton, .retryButton, .exportButton { min-height: 44px; }
+  .modalActions { flex-wrap: wrap; }
+}

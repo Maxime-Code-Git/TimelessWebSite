@@ -24,6 +24,7 @@ import {
   processGalleryDeletions,
   retryFailedJob
 } from "../lib/gallery-deletion-worker.server";
+import { AdminNavigation } from "../components/admin/AdminWorkspace";
 import styles from "./admin.data-retention.module.css";
 import { formatEuropeanDate } from "../lib/date";
 import { useState, useRef, useEffect, useCallback } from "react";
@@ -531,6 +532,7 @@ export default function DataRetentionPage() {
         <h1 className={styles.title}>Conservation et suppression des données</h1>
         <p className={styles.subtitle}>Espace administrateur - RGPD</p>
       </header>
+      <AdminNavigation />
 
       {(actionData?.error || fetcher.data?.error) && !deleteModal.isOpen && (
         <div className={styles.error} role="alert">

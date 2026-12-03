@@ -21,6 +21,7 @@ import {
 } from "../lib/gallery-video-preview.server";
 import { GalleryBrowserUpload } from "../components/admin/GalleryBrowserUpload";
 import styles from "./admin.module.css";
+import { AdminNavigation } from "../components/admin/AdminWorkspace";
 import { commitSession } from "../lib/session.server";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -676,7 +677,8 @@ export default function AdminGalleryEdit() {
 
   return (
     <div className={styles.adminPage}>
-      {/* ── Sticky Parallax Header ── */}
+      <AdminNavigation />
+      {/* ── En-tête de la galerie ── */}
       <header className={styles.galleryHeaderParallax}>
         <div className={styles.galleryHeaderLeft}>
           <div className={styles.galleryHeaderTitleRow}>
@@ -705,7 +707,7 @@ export default function AdminGalleryEdit() {
 
         <div className={styles.galleryHeaderActions}>
           <a
-            href={`/galerie/${gallery.public_id}`}
+            href={`/fr/galerie/${gallery.public_id}`}
             target="_blank"
             rel="noopener noreferrer"
             className={styles.button}
@@ -742,6 +744,13 @@ export default function AdminGalleryEdit() {
         </div>
       </header>
 
+      <nav className={styles.gallerySections} aria-label="Accès rapide dans la galerie">
+        <a href="#galerie-import">Importer</a>
+        <a href="#galerie-medias">Médias</a>
+        <a href="#galerie-acces">Codes d’accès</a>
+        <a href="#galerie-reglages">Réglages</a>
+      </nav>
+
       {/* ── Audience Metrics Grid ── */}
       <section className={styles.metricsGrid} aria-label="Compteurs médias">
         <div className={styles.metricCardItem}>
@@ -761,7 +770,7 @@ export default function AdminGalleryEdit() {
         </div>
         <div className={styles.metricCardItem}>
           <span className={styles.metricCardLabel}>Date d'expiration</span>
-          <span className={styles.metricCardValue} style={{ fontSize: "1.25rem" }}>
+          <span className={`${styles.metricCardValue} ${styles.metricDate}`}>
             {formatEuropeanDate(new Date(gallery.expires_at).toISOString().split("T")[0], "fr")}
           </span>
           <span className={styles.metricCardSubtitle}>
@@ -771,7 +780,7 @@ export default function AdminGalleryEdit() {
       </section>
 
       {/* ── Section: Téléversement et Importation de Médias ── */}
-      <section className={styles.adminCardParallax}>
+      <section id="galerie-import" className={styles.adminCardParallax}>
         <div className={styles.adminCardParallaxHeader}>
           <div>
             <h2 className={styles.adminCardParallaxTitle}>Téléversement & Importation de médias</h2>
@@ -807,20 +816,18 @@ export default function AdminGalleryEdit() {
             </div>
 
             {liveImportState.status === "processing" && liveImportState.total > 0 ? (
-              <div className={styles.operationProgressBar}>
-                <div
-                  className={styles.operationProgressFill}
-                  style={{
-                    width: `${Math.min(100, Math.round(((liveImportState.progress || 0) / (liveImportState.total || 1)) * 100))}%`,
-                  }}
-                />
-              </div>
+              <progress
+                className={styles.operationProgressBar}
+                aria-label="Progression de l’import"
+                max={liveImportState.total}
+                value={liveImportState.progress}
+              />
             ) : (
               <div className={styles.operationProgressIndeterminate} />
             )}
 
             {liveActiveInfo?.currentFile && (
-              <p className={styles.helperText} style={{ marginTop: "0.5rem", marginBottom: 0 }}>
+              <p className={`${styles.helperText} ${styles.galleryCurrentFile}`}>
                 Fichier en cours : <strong>{liveActiveInfo.currentFile}</strong>
               </p>
             )}
@@ -840,13 +847,13 @@ export default function AdminGalleryEdit() {
 
         {/* Folder analysis preview box */}
         {previewLoading && (
-          <p className={styles.helperText} style={{ marginTop: "1rem" }}>
+          <p className={`${styles.helperText} ${styles.marginTop16}`}>
             Analyse du dossier en cours...
           </p>
         )}
 
         {previewData && !previewLoading && (
-          <div className={`${styles.previewBox} ${previewData.error ? styles.previewBoxError : ""}`} style={{ marginTop: "1rem" }}>
+          <div className={`${styles.previewBox} ${previewData.error ? styles.previewBoxError : ""} ${styles.marginTop16}`}>
             {previewData.error ? (
               <p className={styles.errorText}>{previewData.error}</p>
             ) : (
@@ -857,7 +864,7 @@ export default function AdminGalleryEdit() {
                   <li>Mariés : {previewData.mariesPhotosCount} photos, {previewData.mariesVideosCount} vidéos</li>
                 </ul>
                 {(previewData.rejected as { file: string; reason: string }[])?.length > 0 && (
-                  <details style={{ marginTop: "0.5rem" }}>
+                  <details className={styles.marginTop8}>
                     <summary>Fichiers refusés ({(previewData.rejected as { file: string; reason: string }[]).length})</summary>
                     <ul>
                       {(previewData.rejected as { file: string; reason: string }[]).map((r, i) => (
@@ -892,7 +899,7 @@ export default function AdminGalleryEdit() {
         )}
 
         {/* Launch Import Button from selected folder */}
-        <div style={{ marginTop: "1.25rem", display: "flex", gap: "1rem", alignItems: "center" }}>
+        <div className={styles.galleryImportAction}>
           <importFetcher.Form
             method="post"
             action={`/api/admin/gallery-import/${gallery.id}`}
@@ -916,7 +923,7 @@ export default function AdminGalleryEdit() {
           <summary className={styles.label}>
             Importation depuis un dossier contrôlé (méthode avancée)
           </summary>
-          <div className={styles.formGroup} style={{ marginTop: "0.75rem" }}>
+          <div className={`${styles.formGroup} ${styles.gallerySpacer}`}>
             <label className={styles.label} htmlFor="import_folder">Dossier d'import sur le serveur</label>
             <select
               id="import_folder"
@@ -973,7 +980,7 @@ export default function AdminGalleryEdit() {
                   <div className={styles.sourceVideoHeader}>
                     <div>
                       <strong>🎬 {src.name}</strong>
-                      <span className={src.category.includes("maries") ? styles.audienceBadgeMaries : styles.audienceBadgeInvites} style={{ marginLeft: 8 }}>
+                      <span className={`${src.category.includes("maries") ? styles.audienceBadgeMaries : styles.audienceBadgeInvites} ${styles.gallerySourceAudience}`}>
                         {src.categoryLabel}
                       </span>
                     </div>
@@ -1031,7 +1038,7 @@ export default function AdminGalleryEdit() {
       </section>
 
       {/* ── Section: Médias Importés dans la Galerie ── */}
-      <section className={styles.adminCardParallax}>
+      <section id="galerie-medias" className={styles.adminCardParallax}>
         <div className={styles.adminCardParallaxHeader}>
           <div>
             <h2 className={styles.adminCardParallaxTitle}>
@@ -1083,7 +1090,7 @@ export default function AdminGalleryEdit() {
         </div>
 
         {/* Bulk Selection Actions */}
-        <div className={styles.flexGroup} style={{ marginBottom: "1.25rem" }}>
+        <div className={`${styles.flexGroup} ${styles.galleryControls}`}>
           <button type="button" onClick={toggleSelectAllFiltered} className={styles.button}>
             {filteredMedia.length > 0 && filteredMedia.every(media => selectedMedia.has(media.id))
               ? "Désélectionner tout"
@@ -1158,9 +1165,9 @@ export default function AdminGalleryEdit() {
                       data-testid="gallery-media-image"
                     />
                   ) : (
-                    <div style={{ textAlign: "center", padding: "1rem" }}>
-                      <span style={{ fontSize: "2rem" }}>🎬</span>
-                      <p className={styles.helperText} style={{ margin: "0.25rem 0 0 0" }}>Vidéo</p>
+                    <div className={styles.galleryVideoPlaceholder}>
+                      <span aria-hidden="true">🎬</span>
+                      <p className={styles.helperText}>Vidéo</p>
                     </div>
                   )}
                 </div>
@@ -1235,8 +1242,7 @@ export default function AdminGalleryEdit() {
                   <div className={styles.modernMediaCardActions}>
                     <button
                       type="button"
-                      className={styles.buttonDanger}
-                      style={{ width: "100%", padding: "0.4rem 0.6rem", fontSize: "0.8125rem" }}
+                      className={`${styles.buttonDanger} ${styles.galleryRemoveMedia}`}
                       onClick={() => setConfirmDeleteSingleMedia({ id: m.id, original_name: m.original_name })}
                       disabled={deleteBusy}
                     >
@@ -1250,14 +1256,14 @@ export default function AdminGalleryEdit() {
         </div>
 
         {filteredMedia.length === 0 && (
-          <p className={styles.helperText} style={{ marginTop: "1rem" }}>
+          <p className={`${styles.helperText} ${styles.marginTop16}`}>
             Aucun média dans cette catégorie.
           </p>
         )}
       </section>
 
       {/* ── Section: Codes d'Accès & Sécurité ── */}
-      <section className={styles.adminCardParallax}>
+      <section id="galerie-acces" className={styles.adminCardParallax}>
         <div className={styles.adminCardParallaxHeader}>
           <div>
             <h2 className={styles.adminCardParallaxTitle}>Codes d'accès et sécurité</h2>
@@ -1272,12 +1278,12 @@ export default function AdminGalleryEdit() {
 
         <div className={styles.grid}>
           {/* Guest Code */}
-          <div className={styles.card} style={{ marginBottom: 0 }}>
+          <div className={styles.card}>
             <h3>Code Invités (Accès public)</h3>
             <p className={styles.helperText}>
               Permet aux invités d'accéder aux photos et vidéos marquées « Invités ».
             </p>
-            <div className={styles.flexGroup} style={{ marginTop: "0.75rem" }}>
+            <div className={`${styles.flexGroup} ${styles.gallerySpacer}`}>
               <input
                 type={showCodes ? "text" : "password"}
                 readOnly
@@ -1307,12 +1313,12 @@ export default function AdminGalleryEdit() {
           </div>
 
           {/* Couple Code */}
-          <div className={styles.card} style={{ marginBottom: 0 }}>
+          <div className={styles.card}>
             <h3>Code Mariés (Espace Privé)</h3>
             <p className={styles.helperText}>
               Donne accès à l'intégralité de la galerie (médias invités + médias privés des mariés).
             </p>
-            <div className={styles.flexGroup} style={{ marginTop: "0.75rem" }}>
+            <div className={`${styles.flexGroup} ${styles.gallerySpacer}`}>
               <input
                 type={showCodes ? "text" : "password"}
                 readOnly
@@ -1344,7 +1350,7 @@ export default function AdminGalleryEdit() {
       </section>
 
       {/* ── Section: Paramètres & Textes de la Galerie ── */}
-      <section className={styles.adminCardParallax}>
+      <section id="galerie-reglages" className={styles.adminCardParallax}>
         <div className={styles.adminCardParallaxHeader}>
           <div>
             <h2 className={styles.adminCardParallaxTitle}>Paramètres et textes de la galerie</h2>
@@ -1360,28 +1366,28 @@ export default function AdminGalleryEdit() {
 
           <div className={styles.grid}>
             <div className={styles.formGroup}>
-              <label className={styles.label}>Noms des mariés</label>
-              <input type="text" name="bride_names" className={styles.input} required defaultValue={gallery.bride_names} />
+              <label className={styles.label} htmlFor="edit-bride_names">Noms des mariés</label>
+              <input type="text" id="edit-bride_names" name="bride_names" className={styles.input} required defaultValue={gallery.bride_names} />
             </div>
 
             <div className={styles.formGroup}>
-              <label className={styles.label}>Date du mariage</label>
-              <input type="date" name="wedding_date" className={styles.input} required defaultValue={gallery.wedding_date} />
+              <label className={styles.label} htmlFor="edit-wedding_date">Date du mariage</label>
+              <input type="date" id="edit-wedding_date" name="wedding_date" className={styles.input} required defaultValue={gallery.wedding_date} />
             </div>
 
             <div className={styles.formGroup}>
-              <label className={styles.label}>Lieu (optionnel)</label>
-              <input type="text" name="location" className={styles.input} defaultValue={gallery.location || ""} />
+              <label className={styles.label} htmlFor="edit-location">Lieu (optionnel)</label>
+              <input type="text" id="edit-location" name="location" className={styles.input} defaultValue={gallery.location || ""} />
             </div>
 
             <div className={styles.formGroup}>
-              <label className={styles.label}>Date d'expiration</label>
-              <input type="date" name="expires_at" className={styles.input} defaultValue={new Date(gallery.expires_at).toISOString().split("T")[0]} />
+              <label className={styles.label} htmlFor="edit-expires_at">Date d'expiration</label>
+              <input type="date" id="edit-expires_at" name="expires_at" className={styles.input} defaultValue={new Date(gallery.expires_at).toISOString().split("T")[0]} />
             </div>
 
             <div className={styles.formGroup}>
-              <label className={styles.label}>Statut de publication</label>
-              <select name="status" className={styles.input} defaultValue={gallery.status}>
+              <label className={styles.label} htmlFor="edit-status">Statut de publication</label>
+              <select id="edit-status" name="status" className={styles.input} defaultValue={gallery.status}>
                 <option value="draft">Brouillon (non accessible publiquement)</option>
                 <option value="published">Publiée (accessible avec code)</option>
                 <option value="archived">Archivée (fermée)</option>
@@ -1389,30 +1395,30 @@ export default function AdminGalleryEdit() {
             </div>
           </div>
 
-          <div className={styles.grid} style={{ marginTop: "1rem" }}>
+          <div className={`${styles.grid} ${styles.marginTop16}`}>
             <div className={styles.formGroup}>
-              <label className={styles.label}>Introduction (Français)</label>
-              <textarea name="intro_fr" className={styles.input} defaultValue={gallery.intro_fr || ""} rows={3} />
+              <label className={styles.label} htmlFor="edit-intro_fr">Introduction (Français)</label>
+              <textarea id="edit-intro_fr" name="intro_fr" className={styles.input} defaultValue={gallery.intro_fr || ""} rows={3} />
             </div>
 
             <div className={styles.formGroup}>
-              <label className={styles.label}>Introduction (Anglais)</label>
-              <textarea name="intro_en" className={styles.input} defaultValue={gallery.intro_en || ""} rows={3} />
+              <label className={styles.label} htmlFor="edit-intro_en">Introduction (Anglais)</label>
+              <textarea id="edit-intro_en" name="intro_en" className={styles.input} defaultValue={gallery.intro_en || ""} rows={3} />
             </div>
 
             <div className={styles.formGroup}>
-              <label className={styles.label}>Signature (Français)</label>
-              <input type="text" name="signature_fr" className={styles.input} defaultValue={gallery.signature_fr || ""} />
+              <label className={styles.label} htmlFor="edit-signature_fr">Signature (Français)</label>
+              <input type="text" id="edit-signature_fr" name="signature_fr" className={styles.input} defaultValue={gallery.signature_fr || ""} />
             </div>
 
             <div className={styles.formGroup}>
-              <label className={styles.label}>Signature (Anglais)</label>
-              <input type="text" name="signature_en" className={styles.input} defaultValue={gallery.signature_en || ""} />
+              <label className={styles.label} htmlFor="edit-signature_en">Signature (Anglais)</label>
+              <input type="text" id="edit-signature_en" name="signature_en" className={styles.input} defaultValue={gallery.signature_en || ""} />
             </div>
           </div>
 
           {/* Cover photo selection */}
-          <div className={styles.formGroup} style={{ marginTop: "1rem" }}>
+          <div className={`${styles.formGroup} ${styles.marginTop16}`}>
             <label className={styles.label}>Photographie de couverture</label>
             {galleryPhotos.length > 0 ? (
               <div className={styles.coverGrid}>
@@ -1434,7 +1440,7 @@ export default function AdminGalleryEdit() {
 
           {intentMsg("update_info")}
 
-          <button type="submit" className={styles.submitButton} style={{ marginTop: "1.25rem" }}>
+          <button type="submit" className={`${styles.submitButton} ${styles.galleryImportAction}`}>
             Enregistrer les informations
           </button>
         </Form>
@@ -1443,15 +1449,15 @@ export default function AdminGalleryEdit() {
       {/* ── Section: Historique d'Importation (Compact & Repliable) ── */}
       <section className={styles.adminCardParallax}>
         <details>
-          <summary className={styles.adminCardParallaxTitle} style={{ cursor: "pointer" }}>
+          <summary className={`${styles.adminCardParallaxTitle} ${styles.gallerySummary}`}>
             Historique d'importation ({imports.length})
           </summary>
 
-          <div style={{ marginTop: "1rem" }}>
+          <div className={styles.marginTop16}>
             {imports.length === 0 ? (
               <p className={styles.helperText}>Aucun import effectué.</p>
             ) : (
-              <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+              <ul className={styles.galleryHistoryList}>
                 {imports.map(i => {
                   let statusLabel: string = i.status;
                   if (i.status === "processing") statusLabel = `En cours (${i.progress} / ${i.total})`;
@@ -1477,8 +1483,8 @@ export default function AdminGalleryEdit() {
                   }
 
                   return (
-                    <li key={i.id} style={{ marginBottom: "1rem", borderBottom: "1px solid #f1f5f9", paddingBottom: "1rem" }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.25rem" }}>
+                    <li key={i.id} className={styles.galleryHistoryItem}>
+                      <div className={styles.galleryHistoryRow}>
                         <strong>{new Date(i.created_at).toLocaleString("fr-FR")}</strong>
                         <span
                           className={`${styles.statusPill} ${
@@ -1499,7 +1505,7 @@ export default function AdminGalleryEdit() {
                             <p className={styles.errorText}>Erreur : {String(resultSummary.error)}</p>
                           ) : (
                             <div>
-                              <p style={{ margin: "0 0 0.5rem 0" }}>
+                              <p className={styles.galleryHistoryIntro}>
                                 <strong>Bilan : </strong>
                                 {typeof resultSummary.imported === "number" && `${resultSummary.imported} média(s) ajouté(s)`}
                                 {resultSummary.duplicates && resultSummary.duplicates.length > 0 && `, ${resultSummary.duplicates.length} déjà présent(s)`}
@@ -1508,7 +1514,7 @@ export default function AdminGalleryEdit() {
                               </p>
 
                               {resultSummary.duplicates && resultSummary.duplicates.length > 0 && (
-                                <details style={{ marginTop: "0.5rem" }}>
+                                <details className={styles.marginTop8}>
                                   <summary>Fichiers déjà présents ({resultSummary.duplicates.length})</summary>
                                   <ul className={styles.importBreakdownList}>
                                     {resultSummary.duplicates.map((d, idx) => (
@@ -1519,7 +1525,7 @@ export default function AdminGalleryEdit() {
                               )}
 
                               {resultSummary.rejected && resultSummary.rejected.length > 0 && (
-                                <details style={{ marginTop: "0.5rem" }}>
+                                <details className={styles.marginTop8}>
                                   <summary>Fichiers refusés ({resultSummary.rejected.length})</summary>
                                   <ul className={styles.importBreakdownList}>
                                     {resultSummary.rejected.map((r, idx) => (
@@ -1530,7 +1536,7 @@ export default function AdminGalleryEdit() {
                               )}
 
                               {resultSummary.errors && resultSummary.errors.length > 0 && (
-                                <details style={{ marginTop: "0.5rem" }}>
+                                <details className={styles.marginTop8}>
                                   <summary>Erreurs ({resultSummary.errors.length})</summary>
                                   <ul className={styles.importBreakdownList}>
                                     {resultSummary.errors.map((e, idx) => (

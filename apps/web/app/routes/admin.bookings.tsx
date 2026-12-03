@@ -9,6 +9,7 @@ import {
   toggleWeeklySlot, addBlockedDate, removeBlockedDate, isValidVisioUrl, getBooking
 } from "../lib/booking.server";
 import { sendBookingConfirmedEmail, sendBookingStatusEmail } from "../lib/mailer.server";
+import { AdminNavigation } from "../components/admin/AdminWorkspace";
 import styles from "./admin.module.css";
 import * as crypto from "node:crypto";
 import { commitSession } from "../lib/session.server";
@@ -213,13 +214,14 @@ export default function AdminBookings() {
           <h1 className={styles.headerTitle}>Rendez-vous visio</h1>
         </div>
       </header>
+      <AdminNavigation />
 
-      <main className={styles.mainContent}>
+      <main className={`${styles.mainContent} ${styles.bookingsMain}`}>
         <div className={`${styles.dashboardCard} ${styles.tabsContainer}`}>
-          <button onClick={() => setActiveTab('pending')} className={activeTab === 'pending' ? styles.activeTabBtn : styles.tabBtn}>En attente ({pendingBookings.length})</button>
-          <button onClick={() => setActiveTab('confirmed')} className={activeTab === 'confirmed' ? styles.activeTabBtn : styles.tabBtn}>Confirmés ({confirmedBookings.length})</button>
-          <button onClick={() => setActiveTab('past_rejected')} className={activeTab === 'past_rejected' ? styles.activeTabBtn : styles.tabBtn}>Historique ({pastBookings.length})</button>
-          <button onClick={() => setActiveTab('settings')} className={activeTab === 'settings' ? styles.activeTabBtn : styles.tabBtn}>Paramètres & Dates bloquées</button>
+          <button type="button" aria-pressed={activeTab === 'pending'} onClick={() => setActiveTab('pending')} className={activeTab === 'pending' ? styles.activeTabBtn : styles.tabBtn}>En attente ({pendingBookings.length})</button>
+          <button type="button" aria-pressed={activeTab === 'confirmed'} onClick={() => setActiveTab('confirmed')} className={activeTab === 'confirmed' ? styles.activeTabBtn : styles.tabBtn}>Confirmés ({confirmedBookings.length})</button>
+          <button type="button" aria-pressed={activeTab === 'past_rejected'} onClick={() => setActiveTab('past_rejected')} className={activeTab === 'past_rejected' ? styles.activeTabBtn : styles.tabBtn}>Historique ({pastBookings.length})</button>
+          <button type="button" aria-pressed={activeTab === 'settings'} onClick={() => setActiveTab('settings')} className={activeTab === 'settings' ? styles.activeTabBtn : styles.tabBtn}>Paramètres & Dates bloquées</button>
         </div>
 
         {activeTab === 'pending' && (

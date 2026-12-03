@@ -22,6 +22,7 @@ import {
 import { deletePhotoTransactionally } from "../lib/portfolio-transaction.server";
 import { prepareVideoCoverDeletion } from "../lib/portfolio-image.server";
 import { requireValidAdminSession, validateAdminFormData, ActionSecurityError } from "../lib/admin-auth.server";
+import { AdminNavigation } from "../components/admin/AdminWorkspace";
 import styles from "./admin.module.css";
 import * as crypto from "node:crypto";
 import { commitSession } from "../lib/session.server";
@@ -579,6 +580,7 @@ export default function AdminPortfolio() {
           <h1 className={styles.headerTitle}>Portfolio Global V2</h1>
           <Link to="/admin" className={styles.actionButtonSecondary}>Retour</Link>
         </header>
+        <AdminNavigation />
         <main className={styles.mainContent}>
           <div className={styles.dashboardCard}>
             <p>Une ancienne version du portfolio a été détectée.</p>
@@ -607,6 +609,7 @@ export default function AdminPortfolio() {
           <Link to="/admin/portfolio/watermark" className={styles.actionButtonSecondary}>Filigrane</Link>
         </div>
       </header>
+      <AdminNavigation />
 
       <main className={`${styles.mainContent} ${styles.mainContentPadded}`}>
 

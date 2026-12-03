@@ -28,6 +28,7 @@ import {
   RevisionConflictError,
   ValidationError,
 } from "~/lib/site-content.server";
+import { AdminNavigation } from "../components/admin/AdminWorkspace";
 import styles from "./admin.module.css";
 import { useState } from "react";
 import { LegalPageView } from "~/components/legal/LegalPageView";
@@ -239,6 +240,7 @@ export default function AdminLegal() {
           <h1 className={styles.headerTitle}>Pages Légales</h1>
         </div>
       </header>
+      <AdminNavigation />
 
       <main className={styles.legalMainContent}>
         <div className={styles.tabs}>

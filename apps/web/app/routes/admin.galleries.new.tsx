@@ -5,6 +5,7 @@ import { createGallery } from "../lib/gallery.server";
 import { addCalendarMonths } from "../lib/date";
 import { startGalleryImport, getAvailableImportFolders } from "../lib/gallery-import.server";
 import styles from "./admin.module.css";
+import { AdminNavigation } from "../components/admin/AdminWorkspace";
 import { commitSession } from "../lib/session.server";
 import crypto from "node:crypto";
 
@@ -91,37 +92,38 @@ export default function AdminGalleryNew() {
 
   return (
     <div className={styles.adminPage}>
+      <AdminNavigation />
       <div className={styles.headerRow}>
-        <h2>Nouvelle galerie client</h2>
+        <h1>Nouvelle galerie client</h1>
         <Link to="/admin/galleries" className={styles.button}>Retour</Link>
       </div>
 
-      <Form method="post" className={styles.form}>
+      <Form method="post" className={`${styles.form} ${styles.newGalleryForm}`}>
         <input type="hidden" name="csrfToken" value={csrfToken} />
 
         <div className={styles.formGroup}>
-          <label className={styles.label}>Noms des mariés</label>
-          <input type="text" name="bride_names" className={styles.input} required placeholder="Ex: Sophie & Marc" />
+          <label className={styles.label} htmlFor="new-bride_names">Noms des mariés</label>
+          <input type="text" id="new-bride_names" name="bride_names" className={styles.input} required placeholder="Ex: Sophie & Marc" />
         </div>
 
         <div className={styles.formGroup}>
-          <label className={styles.label}>Date du mariage</label>
-          <input type="date" name="wedding_date" className={styles.input} required />
+          <label className={styles.label} htmlFor="new-wedding_date">Date du mariage</label>
+          <input type="date" id="new-wedding_date" name="wedding_date" className={styles.input} required />
         </div>
 
         <div className={styles.formGroup}>
-          <label className={styles.label}>Lieu (optionnel)</label>
-          <input type="text" name="location" className={styles.input} placeholder="Ex: Château de la Loire" />
+          <label className={styles.label} htmlFor="new-location">Lieu (optionnel)</label>
+          <input type="text" id="new-location" name="location" className={styles.input} placeholder="Ex: Château de la Loire" />
         </div>
 
         <div className={styles.formGroup}>
-          <label className={styles.label}>Date d'expiration</label>
-          <input type="date" name="expires_at" className={styles.input} defaultValue={defaultExpires} />
+          <label className={styles.label} htmlFor="new-expires_at">Date d'expiration</label>
+          <input type="date" id="new-expires_at" name="expires_at" className={styles.input} defaultValue={defaultExpires} />
         </div>
 
         <div className={styles.formGroup}>
-          <label className={styles.label}>Dossier d'import (optionnel)</label>
-          <select name="importFolder" className={styles.input}>
+          <label className={styles.label} htmlFor="new-importFolder">Dossier d'import (optionnel)</label>
+          <select id="new-importFolder" name="importFolder" className={styles.input}>
             <option value="">-- Ne pas importer de photos pour l'instant --</option>
             {folders.map(f => (
               <option key={f} value={f}>{f}</option>

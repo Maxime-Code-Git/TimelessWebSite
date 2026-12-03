@@ -1,6 +1,9 @@
 import { requireValidAdminSession } from "~/lib/admin-auth.server";
 import { getGalleryDb } from "~/lib/gallery-db.server";
 import type { Route } from "./+types/admin.galleries";
+import { useState } from "react";
+import { AdminIcon, AdminNavigation } from "../components/admin/AdminWorkspace";
+import listStyles from "./admin.galleries.module.css";
 import { Link } from "react-router";
 import styles from "./admin.module.css";
 import { formatEuropeanDate } from "~/lib/date";
@@ -32,99 +35,94 @@ export async function loader({ request }: Route.LoaderArgs) {
   return { galleries };
 }
 
+const statuses = [
+  { value: "all", label: "Toutes" },
+  { value: "published", label: "Publiées" },
+  { value: "draft", label: "Brouillons" },
+  { value: "archived", label: "Archivées" },
+] as const;
+type Filter = (typeof statuses)[number]["value"];
+
+function searchable(value: string) {
+  return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("fr");
+}
+
 export default function AdminGalleries({ loaderData }: Route.ComponentProps) {
   const { galleries } = loaderData;
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<Filter>("all");
+  const terms = searchable(query).trim().split(/\s+/).filter(Boolean);
+  const matching = galleries.filter(gallery => {
+    const haystack = searchable(`${gallery.bride_names} ${gallery.public_id} ${gallery.wedding_date} ${formatEuropeanDate(gallery.wedding_date, "fr")}`);
+    return (filter === "all" || gallery.status === filter) && terms.every(term => haystack.includes(term));
+  });
 
   return (
     <div className={styles.adminPage}>
-      <div className={styles.galleryHeaderParallax} style={{ marginBottom: "1.5rem" }}>
-        <div className={styles.galleryHeaderLeft}>
-          <div className={styles.galleryHeaderTitleRow}>
-            <Link to="/admin" className={styles.backLink}>
-              ← Administration
-            </Link>
-            <h1 className={styles.galleryHeaderTitle}>Galeries Clients</h1>
+      <AdminNavigation />
+      <main className={listStyles.page}>
+        <header className={listStyles.header}>
+          <div>
+            <p className={listStyles.eyebrow}>Espace clients</p>
+            <h1>Galeries clients</h1>
+            <p>Créez les galeries privées et gérez leurs médias et accès.</p>
           </div>
-          <p className={styles.helperText} style={{ margin: 0 }}>
-            {galleries.length} galerie(s) configurée(s)
-          </p>
-        </div>
-        <div className={styles.galleryHeaderActions}>
-          <Link to="/admin/galleries/new" className={styles.submitButton}>
-            + Nouvelle Galerie
-          </Link>
-        </div>
-      </div>
+          <Link to="/admin/galleries/new" className={listStyles.primary}><AdminIcon name="plus" /> Nouvelle galerie</Link>
+        </header>
 
-      <div className={`${styles.card} ${styles.galleryTableCard}`}>
-        <div className={styles.galleryTableWrapper}>
-          <table className={styles.galleryTable}>
-            <thead>
-              <tr>
-                <th className={styles.galleryTh}>Mariés</th>
-                <th className={styles.galleryTh}>Date du Mariage</th>
-                <th className={styles.galleryTh}>Médias</th>
-                <th className={styles.galleryTh}>Statut</th>
-                <th className={styles.galleryTh}>ID Public</th>
-                <th className={styles.galleryTh}>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {galleries.map(g => (
-                <tr key={g.id}>
-                  <td className={styles.galleryTd}>
-                    <strong>{g.bride_names}</strong>
-                  </td>
-                  <td className={styles.galleryTd}>
-                    {formatEuropeanDate(g.wedding_date, "fr")}
-                  </td>
-                  <td className={styles.galleryTd}>
-                    <span className={styles.helperText}>
-                      {g.media_count} média(s)
-                    </span>
-                  </td>
-                  <td className={styles.galleryTd}>
-                    <span className={`${styles.statusPill} ${
-                      g.status === "published" ? styles.statusPillPublished :
-                      g.status === "draft" ? styles.statusPillDraft :
-                      styles.statusPillArchived
-                    }`}>
-                      {g.status === "published" ? "Publiée" : g.status === "draft" ? "Brouillon" : "Archivée"}
-                    </span>
-                  </td>
-                  <td className={styles.galleryTd}>
-                    <code>{g.public_id}</code>
-                  </td>
-                  <td className={styles.galleryTd}>
-                    <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-                      <Link to={`/admin/galleries/${g.id}`} className={styles.button}>
-                        Modifier
-                      </Link>
-                      <a
-                        href={`/galerie/${g.public_id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={styles.button}
-                        style={{ padding: "0.35rem 0.6rem", fontSize: "0.8125rem" }}
-                        title="Ouvrir la vue client"
-                      >
-                        ↗
-                      </a>
-                    </div>
-                  </td>
-                </tr>
+        {galleries.length > 0 && (
+          <section aria-label="Rechercher et filtrer les galeries" className={listStyles.filters}>
+            <label htmlFor="admin-gallery-search" className={listStyles.search}>
+              <span>Rechercher une galerie</span>
+              <span className={listStyles.searchField}>
+                <AdminIcon name="search" />
+                <input id="admin-gallery-search" type="search" placeholder="Nom, date ou identifiant" value={query} onChange={(event) => setQuery(event.target.value)} />
+              </span>
+            </label>
+            <div className={listStyles.chips} role="group" aria-label="Filtrer par statut">
+              {statuses.map(status => (
+                <button key={status.value} type="button" aria-pressed={filter === status.value} onClick={() => setFilter(status.value)}>
+                  {status.label}
+                </button>
               ))}
-              {galleries.length === 0 && (
-                <tr>
-                  <td colSpan={6} className={styles.emptyStateRow}>
-                    Aucune galerie pour le moment. Créez votre première galerie !
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+            </div>
+          </section>
+        )}
+
+        {matching.length > 0 ? (
+          <>
+            <p className={listStyles.resultCount} role="status">{matching.length} {matching.length === 1 ? "galerie" : "galeries"}</p>
+            <ul className={listStyles.grid} aria-label="Galeries clients">
+              {matching.map(gallery => (
+                <li key={gallery.id} className={listStyles.card}>
+                  <div className={listStyles.cardTop}>
+                    <h2>{gallery.bride_names}</h2>
+                    <span className={`${styles.statusPill} ${gallery.status === "published" ? styles.statusPillPublished : gallery.status === "draft" ? styles.statusPillDraft : styles.statusPillArchived}`}>
+                      {gallery.status === "published" ? "Publiée" : gallery.status === "draft" ? "Brouillon" : "Archivée"}
+                    </span>
+                  </div>
+                  <dl className={listStyles.metadata}>
+                    <div><dt>Mariage</dt><dd>{formatEuropeanDate(gallery.wedding_date, "fr")}</dd></div>
+                    <div><dt>Médias</dt><dd>{gallery.media_count}</dd></div>
+                    <div className={listStyles.identifier}><dt>Identifiant public</dt><dd><code>{gallery.public_id}</code></dd></div>
+                  </dl>
+                  <div className={listStyles.actions}>
+                    <Link to={`/admin/galleries/${gallery.id}`} className={listStyles.primary}>Modifier</Link>
+                    <a href={`/fr/galerie/${gallery.public_id}`} target="_blank" rel="noopener noreferrer" className={listStyles.secondary}>Voir côté client ↗</a>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <div className={listStyles.empty} role="status">
+            <AdminIcon name="gallery" />
+            <strong>{galleries.length ? "Aucune galerie ne correspond." : "Aucune galerie pour le moment."}</strong>
+            <p>{galleries.length ? "Essayez une autre recherche ou retirez les filtres." : "Créez votre première galerie pour ajouter les médias d’un mariage."}</p>
+            {galleries.length > 0 && <button className={listStyles.secondary} type="button" onClick={() => { setQuery(""); setFilter("all"); }}>Réinitialiser les filtres</button>}
+          </div>
+        )}
+      </main>
     </div>
   );
 }

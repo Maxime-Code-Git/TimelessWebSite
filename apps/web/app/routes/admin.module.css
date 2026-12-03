@@ -2338,3 +2338,151 @@
   padding-top: 0.75rem;
   border-top: 1px solid #f1f5f9;
 }
+
+/* Sempra studio workspace: visual tokens and layout shared by the admin pages. */
+.container,
+.adminLayout,
+.adminPage {
+  --studio-bg: #f3f7f4;
+  --studio-ink: #17362d;
+  --studio-muted: #52665e;
+  --studio-line: #d7e2db;
+  --studio-primary: #24574a;
+  --studio-tint: #e8f2ed;
+  min-height: 100vh;
+  min-width: 0;
+  background: var(--studio-bg);
+  color: var(--studio-ink);
+}
+
+.adminPage {
+  width: 100%;
+  box-sizing: border-box;
+  padding: .2rem clamp(.65rem, 3vw, 2rem) max(2rem, env(safe-area-inset-bottom));
+}
+
+.adminPage > :not(nav) { max-width: 68rem; margin-inline: auto; }
+.adminLayout .header,
+.container .header {
+  box-sizing: border-box;
+  padding: .75rem max(1rem, calc((100% - 68rem) / 2));
+  min-height: 64px;
+  flex-wrap: wrap;
+  gap: .55rem 1rem;
+  border-color: var(--studio-line);
+}
+.header > div { min-width: 0; }
+.header h1 { margin: 0; color: var(--studio-ink); line-height: 1.2; font-size: clamp(1.13rem, 3vw, 1.5rem); overflow-wrap: anywhere; }
+.headerSubtitle { color: var(--studio-muted); margin-top: .2rem; }
+.headerContent { display: flex; flex: 1; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1rem; }
+.headerActions { gap: .45rem; }
+.mainContent,
+.adminLayout .main,
+.legalMainContent {
+  display: block;
+  width: min(100% - 1.5rem, 68rem);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: .65rem 0 max(2rem, env(safe-area-inset-bottom));
+}
+.loginMain { display: grid; place-items: center; }
+.loginCard { box-sizing: border-box; border: 1px solid var(--studio-line); border-radius: 1rem; box-shadow: 0 12px 35px rgb(23 54 45 / 9%); }
+.loginBrand { margin: 0 0 .45rem; color: var(--studio-primary); font-size: .73rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; text-align: center; }
+.loginTitle { margin: 0 0 1.3rem; color: var(--studio-ink); }
+.dashboardCard, .card, .formCard, .adminCardParallax, .metricCardItem { box-sizing: border-box; border-color: var(--studio-line); border-radius: .8rem; }
+.dashboardCard { margin: 0 auto 1rem; }
+.mainContentPadded .sectionCard, .mainContentPadded .sectionCardNoBottom { max-width: 100%; }
+.settingsGrid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr)); }
+.grid, .formulaEditorGrid, .flexGroup, .formGroup { min-width: 0; }
+.grid > * { min-width: 0; }
+.input, .textarea { max-width: 100%; min-width: 0; box-sizing: border-box; }
+.input:focus, .textarea:focus { border-color: var(--studio-primary); box-shadow: 0 0 0 1px var(--studio-primary); }
+.submitButton, .button, .logoutButton, .backLink, .headerActions button { min-height: 44px; box-sizing: border-box; border-radius: .6rem; }
+.submitButton, .button { background: var(--studio-primary); }
+.submitButton:hover, .button:hover { background: var(--studio-ink); }
+.backLink { display: inline-flex; align-items: center; color: var(--studio-primary); font-weight: 650; text-decoration: none; }
+.backLink:hover { text-decoration: underline; }
+.header .logoutButton { background: #fff; color: #773a33; border: 1px solid #e6cbc6; }
+.header .logoutButton:hover { background: #fff0ed; }
+.headerActions button { border: 1px solid var(--studio-line); background: white; color: var(--studio-ink); padding: .35rem .7rem; }
+.headerActions .activeLang { background: var(--studio-primary); color: white; }
+.adminPage > .newGalleryForm { max-width: 39rem; background: #fff; border: 1px solid var(--studio-line); border-radius: .85rem; padding: clamp(.85rem, 3vw, 1.5rem); box-sizing: border-box; }
+.headerRow h1 { color: var(--studio-ink); font-size: clamp(1.45rem, 4vw, 2rem); margin: 0; }
+
+.bookingsMain .dashboardCard { max-width: 52rem; }
+.bookingsMain .tabsContainer { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; padding: .4rem; border: 1px solid var(--studio-line); }
+.tabsContainer .tabBtn, .tabsContainer .activeTabBtn { font: inherit; font-size: .88rem; min-height: 44px; background: #fff; border: 1px solid var(--studio-line); border-radius: .55rem; padding: .35rem; color: var(--studio-primary); cursor: pointer; }
+.tabsContainer .activeTabBtn { background: var(--studio-primary); color: white; font-weight: 670; }
+.bookingCard { border-color: var(--studio-line); border-radius: .65rem; overflow-wrap: anywhere; }
+.bookingActions, .dateForm, .modalActions { flex-wrap: wrap; }
+.dateForm > * { max-width: 100%; }
+.galleryHeaderParallax { border-color: var(--studio-line); gap: .75rem; }
+.galleryHeaderTitle { color: var(--studio-ink); overflow-wrap: anywhere; }
+.galleryHeaderMeta { flex-wrap: wrap; gap: .2rem .65rem; overflow-wrap: anywhere; }
+.galleryHeaderLeft { min-width: 0; }
+.gallerySections { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .35rem; max-width: 68rem; margin: 0 auto 1rem; padding: .3rem; border: 1px solid var(--studio-line); border-radius: .75rem; background: white; }
+.gallerySections a { display: grid; place-items: center; min-height: 44px; border-radius: .55rem; padding: .3rem; color: var(--studio-primary); font-size: .85rem; font-weight: 650; text-decoration: none; text-align: center; }
+.gallerySections a:hover { background: var(--studio-tint); }
+.gallerySections a:focus-visible { outline: 2px solid var(--studio-primary); }
+.adminCardParallax { scroll-margin-top: 1rem; }
+.metricCardSubtitle, .adminCardParallaxSubtitle { color: var(--studio-muted); }
+.metricsGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; }
+.metricCardItem { min-width: 0; }
+.metricDate { font-size: 1.2rem; }
+.galleryCurrentFile { margin: .5rem 0 0; overflow-wrap: anywhere; }
+.galleryImportAction { margin-top: 1.25rem; }
+.gallerySpacer { margin-top: .75rem; }
+.gallerySourceAudience { margin-inline-start: .5rem; }
+.galleryControls { margin-bottom: 1.25rem; }
+.galleryVideoPlaceholder { text-align: center; padding: 1rem; }
+.galleryVideoPlaceholder > span { font-size: 2rem; }
+.galleryVideoPlaceholder p { margin: .25rem 0 0; }
+.galleryRemoveMedia { width: 100%; min-height: 44px; font-size: .81rem; }
+.gallerySummary { cursor: pointer; }
+.galleryHistoryList { list-style: none; padding: 0; margin: 0; }
+.galleryHistoryItem { margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--studio-line); overflow-wrap: anywhere; }
+.galleryHistoryRow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem; margin-bottom: .25rem; }
+.galleryHistoryIntro { margin: 0 0 .5rem; }
+.operationProgressBar { display: block; appearance: none; border: 0; accent-color: var(--studio-primary); }
+.operationProgressBar::-webkit-progress-bar { background-color: #e2ebe6; border-radius: 10px; }
+.operationProgressBar::-webkit-progress-value { background-color: var(--studio-primary); border-radius: 10px; }
+.operationProgressBar::-moz-progress-bar { background-color: var(--studio-primary); border-radius: 10px; }
+.filterTabButton { min-height: 44px; }
+.filterTabButtonActive { background: var(--studio-primary); border-color: var(--studio-primary); }
+.modernMediaGrid, .photoGridResponsive { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.modernMediaCardMetaRow { flex-wrap: wrap; }
+
+@media (max-width: 640px) {
+  .adminPage > nav:first-child { width: 100%; }
+  .adminPage > main { width: 100%; }
+  .adminLayout .header, .container .header { padding-inline: .75rem; }
+  .mainContent, .adminLayout .main, .legalMainContent { width: calc(100% - 1.3rem); }
+  .dashboardCard, .formCard, .adminCardParallax, .metricCardItem, .operationTracker, .uploadSection { padding: .8rem; }
+  .loginCard { padding: 1.2rem; }
+  .headerActions { flex-direction: row; width: auto; flex-wrap: wrap; }
+  .input, .textarea { font-size: 16px; min-height: 44px; }
+  .formulaEditorGrid { grid-template-columns: minmax(0, 1fr); }
+  .bookingActions .logoutButton { width: 100%; }
+  .bookingsMain .tabsContainer { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .galleryHeaderParallax { padding: .25rem 0 .85rem; margin-bottom: .75rem; }
+  .galleryHeaderTitleRow { gap: .35rem .55rem; }
+  .galleryHeaderTitle { flex-basis: 100%; }
+  .galleryHeaderActions { display: grid; width: 100%; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .4rem; }
+  .galleryHeaderActions form, .galleryHeaderActions .button, .galleryHeaderActions .submitButton { min-width: 0; width: 100%; text-align: center; padding-inline: .25rem; }
+  .gallerySections { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .metricsGrid { grid-template-columns: repeat(2,minmax(0,1fr)); margin-bottom: 1rem; }
+  .metricCardLabel { font-size: .69rem; }
+  .galleryControls, .operationTrackerHeader, .uploadButtonsRow { flex-wrap: wrap; }
+  .adminCardParallaxHeader { gap: .45rem; }
+  .galleryTableWrapper { scrollbar-width: thin; }
+  .modalContent, .galleryDeleteModal { box-sizing: border-box; max-width: calc(100vw - 1.5rem); max-height: 90dvh; overflow-y: auto; }
+}
+
+/* Contained content sections and feedback in editors. */
+.formSection { background: white; border: 1px solid var(--studio-line); border-radius: .8rem; padding: clamp(.85rem, 3vw, 1.5rem); margin-bottom: 1rem; min-width: 0; }
+.helperText { color: var(--studio-muted, #52665e); font-size: .875rem; line-height: 1.45; }
+.previewList { padding-inline-start: 1.4rem; overflow-wrap: anywhere; }
+.marginTop1 { margin-top: 1rem; }
+.marginTop2 { margin-top: 2rem; }
+.iconBtn { min-width: 44px; min-height: 44px; border: 1px solid var(--studio-line); border-radius: .5rem; background: white; color: var(--studio-primary); cursor: pointer; }
+.success { background: #e8f2ed; color: #1d563a; border-radius: .5rem; padding: .65rem .85rem; }

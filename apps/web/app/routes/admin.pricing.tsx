@@ -13,6 +13,7 @@ import { getRawSiteContent, savePricingAndFaq, RevisionConflictError, Validation
 import crypto from "node:crypto";
 import { requireValidAdminSession, validateAdminFormData, createAdminHeaders, ActionSecurityError } from "../lib/admin-auth.server";
 import { commitSession } from "../lib/session.server";
+import { AdminNavigation } from "../components/admin/AdminWorkspace";
 import styles from "./admin.module.css";
 import type { PricingCategory, PricingPageContent } from "../lib/site-content.server";
 
@@ -98,6 +99,7 @@ export default function AdminPricingPage() {
           <h1 className={styles.headerTitle}>Formules et tarifs</h1>
         </div>
       </header>
+      <AdminNavigation />
 
       <main className={styles.mainContent}>
         <div className={styles.dashboardCard}>

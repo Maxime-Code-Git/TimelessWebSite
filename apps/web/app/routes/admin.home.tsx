@@ -12,6 +12,7 @@ import {
   ValidationError,
 } from "../lib/site-content.server";
 import type { HomeContent } from "../lib/site-content.server";
+import { AdminNavigation } from "../components/admin/AdminWorkspace";
 import styles from "./admin.module.css";
 import React from "react";
 import type { Route } from "./+types/admin.home";
@@ -268,6 +269,7 @@ export default function AdminHome({ loaderData, actionData }: Route.ComponentPro
           </div>
         </div>
       </header>
+      <AdminNavigation disabled={isSubmitting || isGlobalUploading} />
 
       <main className={styles.main}>
         {action?.error && <div className={styles.errorAlert} role="alert">{action.error}</div>}

@@ -63,6 +63,9 @@ vi.mock("react-router", async (importOriginal) => {
     Link: ({ to, children, className }: { to: string; children: React.ReactNode; className?: string }) => (
       <a href={to} className={className}>{children}</a>
     ),
+    NavLink: ({ to, children, className }: { to: string; children: React.ReactNode; className?: string }) => (
+      <a href={to} className={className}>{children}</a>
+    ),
     Form: ({ children, ...props }: React.FormHTMLAttributes<HTMLFormElement>) => (
       <form {...props}>{children}</form>
     ),

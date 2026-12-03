@@ -10,6 +10,7 @@ import { regenerateNextOutdatedPhoto } from "../lib/portfolio-transaction.server
 import { SafeImageError } from "../lib/portfolio-image.server";
 import { requireValidAdminSession, validateAdminFormData, ActionSecurityError } from "../lib/admin-auth.server";
 import { RevisionConflictError, CorruptedContentError, ValidationError } from "../lib/site-content.server";
+import { AdminNavigation } from "../components/admin/AdminWorkspace";
 import styles from "./admin.module.css";
 import * as crypto from "node:crypto";
 import { commitSession } from "../lib/session.server";
@@ -337,6 +338,7 @@ export default function AdminPortfolioWatermark() {
           </Link>
         </div>
       </header>
+      <AdminNavigation />
       <main className={styles.mainContent}>
         <div className={`${styles.dashboardCard} ${styles.projectFormCard}`}>
           {actionData?.error && (

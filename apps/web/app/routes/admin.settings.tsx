@@ -12,6 +12,7 @@ import { getRawSiteContent, saveSettings, RevisionConflictError, ValidationError
 import { requireValidAdminSession, validateAdminFormData, createAdminHeaders, ActionSecurityError } from "../lib/admin-auth.server";
 import { commitSession } from "../lib/session.server";
 import * as crypto from "node:crypto";
+import { AdminNavigation } from "../components/admin/AdminWorkspace";
 import styles from "./admin.module.css";
 import type { BusinessContent } from "../lib/site-content.server";
 import { useState } from "react";
@@ -131,6 +132,7 @@ export default function AdminSettingsPage() {
           <h1 className={styles.headerTitle}>Textes et informations</h1>
         </div>
       </header>
+      <AdminNavigation />
 
       <main className={styles.mainContent}>
         <div className={styles.dashboardCard}>
