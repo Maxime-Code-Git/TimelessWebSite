@@ -82,10 +82,16 @@ test.describe("Data Retention & GDPR Administration", () => {
       const row = page.getByRole("row").filter({ hasText: testBookingName });
 
       // 6. Export JSON
-      const [download] = await Promise.all([
+      const [download, exportResponse] = await Promise.all([
         page.waitForEvent("download"),
+        page.waitForResponse((response) =>
+          new URL(response.url()).pathname === "/api/admin/data-retention/booking-export" &&
+          response.request().method() === "POST"
+        ),
         row.getByRole("button", { name: "Exporter (JSON)" }).click()
       ]);
+      expect(exportResponse.status()).toBe(200);
+      expect(exportResponse.headers()["cache-control"]).toContain("no-store");
       expect(download.suggestedFilename()).toBe("booking_export.json");
       const downloadPath = await download.path();
       expect(downloadPath).toBeTruthy();

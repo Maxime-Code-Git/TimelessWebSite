@@ -27,7 +27,7 @@ import {
 import { AdminNavigation } from "../components/admin/AdminWorkspace";
 import styles from "./admin.data-retention.module.css";
 import { formatEuropeanDate } from "../lib/date";
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, type FormEvent } from "react";
 
 // ── Types ────────────────────────────────────────────────────
 
@@ -418,6 +418,48 @@ export default function DataRetentionPage() {
 
   const [modalError, setModalError] = useState<string | null>(null);
   const [wasSubmitting, setWasSubmitting] = useState(false);
+  const [exportingId, setExportingId] = useState<string | null>(null);
+  const [exportError, setExportError] = useState(false);
+  const exportActive = useRef(false);
+
+  async function exportBooking(event: FormEvent<HTMLFormElement>, bookingId: string) {
+    event.preventDefault();
+    if (exportActive.current) return;
+    exportActive.current = true;
+    setExportingId(bookingId);
+    setExportError(false);
+
+    try {
+      const response = await fetch("/api/admin/data-retention/booking-export", {
+        method: "POST",
+        credentials: "same-origin",
+        redirect: "error",
+        body: new URLSearchParams({ id: bookingId, csrfToken }),
+      });
+      if (!response.ok || !response.headers.get("Content-Type")?.startsWith("application/json")) {
+        throw new Error("Export failed");
+      }
+      // Download explicitly: some WebKit builds render a native JSON POST
+      // response instead of reporting it as a download.
+      const url = URL.createObjectURL(new Blob([await response.blob()], { type: "application/octet-stream" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "booking_export.json";
+      link.hidden = true;
+      document.body.append(link);
+      try {
+        link.click();
+      } finally {
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
+      }
+    } catch {
+      setExportError(true);
+    } finally {
+      exportActive.current = false;
+      setExportingId(null);
+    }
+  }
 
   useEffect(() => {
     if (fetcher.state === "submitting" || fetcher.state === "loading") {
@@ -605,6 +647,7 @@ export default function DataRetentionPage() {
       {/* Bookings search */}
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>Recherche de rendez-vous</h2>
+        {exportError && <p role="alert">Impossible d’exporter le rendez-vous. Réessayez.</p>}
 
         <Form method="get" className={styles.searchForm} aria-label="Recherche de rendez-vous">
           {/* Preserve the gallery search if present */}
@@ -666,11 +709,16 @@ export default function DataRetentionPage() {
                   <td>{booking.email}</td>
                   <td>
                     <div className={styles.actions}>
-                      <Form method="post" action="/api/admin/data-retention/booking-export" reloadDocument>
+                      <Form
+                        method="post"
+                        action="/api/admin/data-retention/booking-export"
+                        reloadDocument
+                        onSubmit={(event) => void exportBooking(event, booking.id)}
+                      >
                         <input type="hidden" name="id" value={booking.id} />
                         <input type="hidden" name="csrfToken" value={csrfToken} />
-                        <button type="submit" className={styles.exportButton}>
-                          Exporter (JSON)
+                        <button type="submit" className={styles.exportButton} disabled={exportingId !== null}>
+                          {exportingId === booking.id ? "Export…" : "Exporter (JSON)"}
                         </button>
                       </Form>
                       <button
